@@ -421,6 +421,19 @@ pub fn start(files: &Rc<Files>, suppress_recovery_after_leave: bool) {
     });
 }
 
+/// In an embed, which keeps nothing in the browser: hand writes under /downloads/ to the
+/// browser as downloads, and drop the rest.
+pub fn flush_downloads() {
+    for (path, bytes) in vfs::take_writes() {
+        if disk::route(&path) == disk::WriteTo::Download {
+            let name = path.strip_prefix(DOWNLOADS).unwrap_or(&path);
+            if let Err(e) = download(name, &bytes) {
+                log::warn!("{name}: {e}");
+            }
+        }
+    }
+}
+
 /// Store what commands wrote: OPFS paths into OPFS, download paths as downloads.
 pub fn flush(files: &Rc<Files>) {
     for (path, bytes) in vfs::take_writes() {

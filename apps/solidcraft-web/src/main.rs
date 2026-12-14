@@ -662,6 +662,9 @@ mod web {
         /// Files from the computer, writes to store, messages and the autosave.
         fn files_tick(&mut self, ctx: &egui::Context) {
             if !self.launch.persists() {
+                // An embed keeps nothing in the browser, but an export to /downloads/ is still
+                // the person's download: hand those over, drop the rest.
+                files::flush_downloads();
                 return;
             }
             if self.files.ctx.borrow().is_none() {
